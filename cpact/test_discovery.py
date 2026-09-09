@@ -20,10 +20,104 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from tabulate import tabulate
 
+from cpact.core.recipe_filter import RecipeFilter
+from cpact.core.scenario_adapter import ScenarioAdapter
 from cpact.utils.custom_exception_handler import CustomExceptionHandler
 from cpact.utils.logger_utils import TestLogger
 from cpact.utils.path_guard import PathNotAllowedError, resolve_allowed_path
 from cpact.utils.scenario_parser import load_yaml_file
+
+
+def validate_filter_parameters(filters: Optional[argparse.Namespace]) -> None:
+    if not filters:
+        return
+    has_v08 = any(
+        [
+            getattr(filters, "test_id", None),
+            getattr(filters, "test_name", None),
+            getattr(filters, "test_group", None),
+            getattr(filters, "tags", None),
+        ]
+    )
+    has_v09 = bool(getattr(filters, "recipe_filters", None))
+    if has_v08 and has_v09:
+        raise ValueError(
+            "Cannot combine 0.8-style filters (--test_id, --test_name, --test_group, --tags) "
+            "with 0.9-style filters (--recipe-filter)."
+        )
+
+
+def discover_scenarios(
+    test_dir: str,
+    filters: Optional[argparse.Namespace],
+    logger: Optional[TestLogger] = None,
+    errors: Optional[List[str]] = None,
+) -> List[Tuple[str, ScenarioAdapter]]:
+    """
+    Discover all supported scenario files (YAML/YML/JSON) recursively and filter by
+    test metadata (0.8 filters) or recipe metadata (--recipe-filter, 0.9).
+
+    Args:
+        test_dir: Root directory containing test scenarios.
+        filters: Parsed argparse namespace with optional fields:
+                 test_id (List[str]), test_name (str), test_group (str), tags (List[str]),
+                 recipe_filters (List[str]). If None, no filtering is applied.
+        logger: Logger instance.
+        errors: Optional list that receives the paths of files that failed to parse.
+
+    Returns:
+        A list of (file_path, ScenarioAdapter) tuples that match the criteria.
+    """
+    logger = logger or TestLogger().get_logger()
+    validate_filter_parameters(filters)
+    matched_scenarios: List[Tuple[str, ScenarioAdapter]] = []
+
+    recipe_filter: Optional[RecipeFilter] = None
+    recipe_filter_specs = getattr(
+        filters, "recipe_filters", None) if filters else None
+    if recipe_filter_specs:
+        recipe_filter = RecipeFilter()
+        for filter_spec in recipe_filter_specs:
+            recipe_filter.add_filter(filter_spec)
+
+    for root, _, files in os.walk(test_dir):
+        for file in files:
+            if not file.endswith((".yaml", ".yml", ".json")):
+                continue
+
+            file_path = os.path.join(root, file)
+            try:
+                data = load_yaml_file(file_path)
+                metadata = data.get("test_scenario", {})
+                adapter = ScenarioAdapter(metadata)
+
+                if filters:
+                    if getattr(filters, "test_id", None):
+                        if adapter.get_test_id() not in filters.test_id:
+                            continue
+                    if getattr(filters, "test_name", None):
+                        name = adapter.get_test_name()
+                        if filters.test_name.lower() not in name.lower():
+                            continue
+                    if getattr(filters, "test_group", None):
+                        if filters.test_group != adapter.get_test_group():
+                            continue
+                    if getattr(filters, "tags", None):
+                        scenario_tags = set(adapter.get_tags())
+                        if not scenario_tags.intersection(set(filters.tags)):
+                            continue
+                    if recipe_filter and not recipe_filter.matches(adapter):
+                        continue
+
+                matched_scenarios.append((file_path, adapter))
+            except Exception as exc:
+                CustomExceptionHandler.print_exception(exc)
+                logger.error(f"Failed to parse {file_path}: {exc}")
+                if errors is not None:
+                    errors.append(file_path)
+                continue
+
+    return matched_scenarios
 
 
 def discover_tests(
@@ -33,7 +127,7 @@ def discover_tests(
     errors: Optional[List[str]] = None,
 ) -> List[str]:
     """
-    Discover all supported test files (YAML/YML) recursively and filter by test metadata.
+    Discover all supported scenario files (YAML/YML/JSON) recursively and filter by test metadata.
 
     Args:
         test_dir: Root directory containing test scenarios.
@@ -46,54 +140,10 @@ def discover_tests(
     Returns:
         A list of absolute file paths that match the criteria.
     """
-    logger = logger or TestLogger().get_logger()
-    matched_tests: List[str] = []
-
-    for root, _, files in os.walk(test_dir):
-        for file in files:
-            # Keep behavior: only YAML/YML considered (JSON commented in original)
-            if not (file.endswith(".yaml") or file.endswith(".yml")):
-                continue
-
-            file_path = os.path.join(root, file)
-            try:
-                data = load_yaml_file(file_path)
-                metadata = data.get("test_scenario", {})
-
-                # Apply filters only if provided
-                if filters:
-                    # test_id: list of accepted IDs
-                    if getattr(filters, "test_id", None):
-                        if metadata.get("test_id") not in filters.test_id:
-                            continue
-
-                    # test_name: substring match (case-insensitive)
-                    if getattr(filters, "test_name", None):
-                        name = metadata.get("test_name", "")
-                        if filters.test_name.lower() not in name.lower():
-                            continue
-
-                    # test_group: exact match
-                    if getattr(filters, "test_group", None):
-                        if filters.test_group != metadata.get("test_group"):
-                            continue
-
-                    # tags: intersection with scenario tags
-                    if getattr(filters, "tags", None):
-                        scenario_tags = set(metadata.get("tags", []))
-                        if not scenario_tags.intersection(set(filters.tags)):
-                            continue
-
-                matched_tests.append(file_path)
-
-            except Exception as exc:
-                CustomExceptionHandler.print_exception(exc)
-                logger.error(f"Failed to parse {file_path}: {exc}")
-                if errors is not None:
-                    errors.append(file_path)
-                continue
-
-    return matched_tests
+    return [
+        file_path
+        for file_path, _ in discover_scenarios(test_dir, filters, logger=logger, errors=errors)
+    ]
 
 
 def list_tests(test_files: List[str], logger: Optional[TestLogger] = None) -> None:
@@ -128,13 +178,14 @@ def list_tests(test_files: List[str], logger: Optional[TestLogger] = None) -> No
             continue
 
         test_scenario = scenario_doc["test_scenario"]
+        adapter = ScenarioAdapter(test_scenario)
         rows.append(
             [
-                str(test_scenario.get("test_id", "")),
-                str(test_scenario.get("test_name", "")),
-                str(test_scenario.get("test_group", "")),
-                ", ".join([str(tag) for tag in test_scenario.get("tags", [])]),
-                str(test_scenario.get("description", "")),
+                str(adapter.get_primary_id() or ""),
+                str(adapter.get_test_name()),
+                str(adapter.get_test_group()),
+                ", ".join([str(tag) for tag in adapter.get_tags()]),
+                str(adapter.get_test_description()),
             ]
         )
 
@@ -243,14 +294,16 @@ def list_scenarios_with_connections(
             logger.error(f"❌ No test scenario found in {test_file}. Skipping.")
             continue
 
+        adapter = ScenarioAdapter(test_scenario)
+
         conn_details = get_scenario_connection_details(test_scenario)
         rows.append(
             [
-                test_scenario.get("test_id", ""),
-                test_scenario.get("test_name", ""),
-                test_scenario.get("test_group", ""),
-                ", ".join([str(t) for t in test_scenario.get("tags", [])]),
-                test_scenario.get("description", ""),
+                adapter.get_primary_id() or "",
+                adapter.get_test_name(),
+                adapter.get_test_group(),
+                ", ".join([str(t) for t in adapter.get_tags()]),
+                adapter.get_test_description(),
                 check_scenario_connections(conn_details, connections),
             ]
         )

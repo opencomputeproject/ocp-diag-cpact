@@ -42,7 +42,7 @@ import argparse
 import copy
 import json
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from cpact.scoring.score_manager import ScoreManager
 from cpact.scoring.score_result import ScorePrinter
@@ -53,15 +53,25 @@ from cpact.utils.path_resolver import resolve_paths_in_yaml
 from cpact.result_builder.result_builder import ResultCollector, is_failed_status
 from cpact.core.orchestrator import Orchestrator
 from cpact.core.context import ExecutionContext
+from cpact.core.recipe_selector import RecipeSelector
+from cpact.core.scenario_adapter import ScenarioAdapter
 from cpact.system_connections.connection_factory import ConnectionFactory
-from cpact.test_discovery import discover_tests, list_tests, list_scenarios_with_connections
+from cpact.test_discovery import (
+    discover_scenarios,
+    discover_tests,
+    list_scenarios_with_connections,
+    list_tests,
+    validate_filter_parameters,
+)
 from cpact.connection_checks import discover_and_test_connections, calculate_connection_statistics
 from cpact.recipe_validation import validate_schema, validate_recipe
 from cpact.utils.path_guard import configure_allowed_roots
 
 # Re-exported for callers that import these from cpact.main.
 __all__ = [
+    "discover_scenarios",
     "discover_tests",
+    "validate_filter_parameters",
     "list_tests",
     "list_scenarios_with_connections",
     "discover_and_test_connections",
@@ -72,6 +82,36 @@ __all__ = [
     "get_final_results",
     "main",
 ]
+
+
+def _prepare_launchable_scenario(
+    file_path: str,
+    scenario_data: Dict[str, Any],
+    logger: Optional[TestLogger] = None,
+) -> Tuple[Dict[str, Any], ScenarioAdapter]:
+    logger = logger or TestLogger().get_logger()
+    adapter = ScenarioAdapter(scenario_data)
+    if adapter.get_schema_version() != "0.9":
+        return scenario_data, adapter
+
+    launchable_steps = adapter.get_launchable_steps()
+    if not launchable_steps:
+        raise ValueError(
+            f"Selected v0.9 recipe is not launchable in the current milestone: {file_path}"
+        )
+
+    launch_step = launchable_steps[0]
+    launch_ready = copy.deepcopy(scenario_data)
+    launch_ready["test_id"] = adapter.get_primary_id() or file_path
+    launch_ready["test_steps"] = [launch_step]
+
+    logger.info(
+        "Selected v0.9 recipe %s; launching first command_execution step %s",
+        adapter.get_primary_id(),
+        launch_step.get("step_id", "unknown"),
+    )
+    return launch_ready, ScenarioAdapter(launch_ready)
+
 
 # --------------------------------------------------------------------------------------
 # Execution
@@ -110,15 +150,18 @@ def run_test(
     start_time = time.time()
 
     scenario_data = scenario_doc["test_scenario"]
+    scenario_data, adapter = _prepare_launchable_scenario(
+        file_path, scenario_data, logger)
     scenario_data, _ = resolve_paths_in_yaml(
-        scenario_data, scenario_data.get("paths", {})
+        scenario_data, adapter.get_paths()
     )
+    execution_id = adapter.get_primary_id()
     score_manager = ScoreManager(config_path=score_weights_path)
     context = ExecutionContext(logger, score_manager)
 
     orchestrator = Orchestrator(context)
-    score_manager.start_run(execution_id=scenario_data.get("test_id"),
-                            recipe_name=scenario_data.get("test_name"))
+    score_manager.start_run(execution_id=execution_id,
+                            recipe_name=adapter.get_test_name())
 
     if schema_check:
         valid = validate_recipe(
@@ -126,7 +169,7 @@ def run_test(
             scenario_path=file_path,
             schema_file=None,
             score_manager=score_manager,
-            execution_id=scenario_data.get("test_id"),
+            execution_id=execution_id,
             logger=logger,
         )
     else:
@@ -136,16 +179,24 @@ def run_test(
         valid = True
 
     if not valid:
-        score_manager.end_run(execution_id=scenario_data.get("test_id"))
+        score_manager.end_run(execution_id=execution_id)
         return
 
 
     orchestrator.run(scenario_data, file_path)
 
-    score_manager.end_run(execution_id=scenario_data.get("test_id"))
+    score_manager.end_run(execution_id=execution_id)
 
     elapsed_time = time.time() - start_time
     logger.info(f"✅ Test completed in {elapsed_time:.2f} seconds")
+
+    if adapter.get_schema_version() == "0.9":
+        logger.info(
+            "Scoped v0.9 flow complete: CPACT stops after launch orchestration for %s",
+            execution_id or file_path,
+        )
+        return
+
     logger.info("---------------------- Test Summary -------------------------")
 
     # Cache singleton instances to avoid repeated lookups
@@ -251,6 +302,27 @@ def main() -> None:
     parser.add_argument("--test_name", type=str, help="Filter by test_name")
     parser.add_argument("--test_group", type=str, help="Filter by test_group")
     parser.add_argument("--tags", nargs="+", help="Filter by tags")
+    parser.add_argument(
+        "--recipe-filter",
+        action="append",
+        dest="recipe_filters",
+        help="Filter v0.9 recipes by metadata property, e.g. --recipe-filter supplier_id=INTEL",
+    )
+    parser.add_argument(
+        "--list-recipes",
+        action="store_true",
+        help="List discovered scenarios/recipes with version-aware identifiers",
+    )
+    parser.add_argument(
+        "--show-metadata",
+        action="store_true",
+        help="Show full recipe metadata when listing recipes",
+    )
+    parser.add_argument(
+        "--recipe-select",
+        action="store_true",
+        help="Interactively select one discovered scenario/recipe before launch",
+    )
     parser.add_argument(
         "--conn_config", "-cc", type=str, help="Path to the connection config file"
     )
@@ -373,6 +445,11 @@ def main() -> None:
     logger.info(f"Allowed roots for recipe paths: {roots}")
     logger.info(f"Starting test discovery in: {test_dir}")
 
+    try:
+        validate_filter_parameters(args)
+    except ValueError as exc:
+        parser.error(str(exc))
+
     # Initial discovery (no filters) for listing-only flows
     if (args.test_group or args.test_id or args.test_name or args.tags) and (args.list_scenarios or args.list):
         logger.info(
@@ -394,6 +471,14 @@ def main() -> None:
         list_tests(all_tests_list, logger=logger)
         return
 
+    if args.list_recipes:
+        discovered_recipes = discover_scenarios(test_dir, args, logger=logger)
+        if not discovered_recipes:
+            logger.warning("⚠️ No matching recipes found.")
+            return
+        RecipeSelector(discovered_recipes).show_list(
+            verbose=args.show_metadata)
+        return
 
     # Schema check mode (explicit)
     if args.schema_check:
@@ -431,9 +516,18 @@ def main() -> None:
     factory = ConnectionFactory.initialize(conn_config)
     discovery_errors: List[str] = []
     filtered = not args.run_all_scenarios and any(
-        [args.test_id, args.test_name, args.test_group, args.tags]
+        [args.test_id, args.test_name, args.test_group, args.tags, args.recipe_filters]
     )
-    if args.run_all_scenarios:
+    if args.recipe_select:
+        matched_scenarios = discover_scenarios(
+            test_dir, args, logger=logger, errors=discovery_errors)
+        if not matched_scenarios:
+            matched_files = []
+        else:
+            selected_path, _ = RecipeSelector(
+                matched_scenarios).interactive_select()
+            matched_files = [selected_path]
+    elif args.run_all_scenarios:
         logger.info("Running all scenarios without filtering.")
         matched_files = discover_tests(test_dir, None, logger=logger, errors=discovery_errors)
     else:
