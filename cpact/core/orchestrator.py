@@ -36,6 +36,7 @@ from datetime import datetime
 from cpact.core.context import Context, ExecutionContext
 from cpact.core.scenario_adapter import ScenarioAdapter
 from cpact.core.step_executor import StepExecutor
+from cpact.executor.artifact_collector import collect_scenario_artifacts
 
 from concurrent.futures import ThreadPoolExecutor
 from cpact.result_builder.result_builder import ResultCollector
@@ -232,6 +233,7 @@ class Orchestrator:
                 self.logger.info(
                     f"================= Completed Executing Step {step.get('step_name', 'Unnamed Step')} ================="
                 )
+            collect_scenario_artifacts(scenario, self.context, run)
         self.logger.info("Finalizing continued steps...")
         final_results = self.finalize_all_continued_steps(self.context)
         end_time = time.time()
