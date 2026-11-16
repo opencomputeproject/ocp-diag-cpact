@@ -24,3 +24,7 @@ __pycache__/
 # Local secrets
 *.pem
 *.key
+
+# PyInstaller build artifacts
+build/
+dist/
