@@ -1,6 +1,7 @@
 """
 Copyright (c) 2025 Open Compute Project
 Licensed under the MIT License.
+SPDX-License-Identifier: MIT
 
 ================================================================================
 Version module for the YAML-based Test Execution Framework.

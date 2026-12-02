@@ -1,0 +1,19 @@
+[package]
+name = "cpact-schema"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+cpact-pyshim.workspace = true
+cpact-pylibs.workspace = true
+cpact-utils.workspace = true
+cpact-results.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+regex.workspace = true

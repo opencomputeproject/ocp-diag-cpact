@@ -21,12 +21,12 @@ test_scenario:
     connection_type: ssh
     connection: Inband
     step_type: command_execution
-    step_command: "timeout 180 ./mprime -t"
+    step_command: "timeout 180 ./mprime -t || [ $? -eq 124 ]"
     use_sudo: true
     method: GET
     body: null
     headers: null
-    duration: 30
+    duration: 210
     continue: true
     loop: 1
     validator_type: regex/ exact_match
@@ -47,12 +47,12 @@ test_scenario:
     connection: Inband
     step_type: command_execution
     container_name: prime95-test
-    step_command: timeout 30 ./mprime -t
+    step_command: "timeout 30 ./mprime -t || [ $? -eq 124 ]"
     use_sudo: true
     method: GET
     body: null
     headers: null
-    duration: 30
+    duration: 60
     continue: false
     loop: 1
     validator_type: regex

@@ -702,6 +702,14 @@ ___
 
 ```
 
+## 🦀 Rust Port (in progress)
+[`cpact-rust/`](cpact-rust/) is a Cargo workspace that ports CPACT to Rust while keeping the CLI arguments and output compatible with the Python tool. See [`cpact-rust/README.md`](cpact-rust/README.md) for the crate layout and build instructions.
+
+```
+cd cpact-rust
+cargo build -p cpact-cli        # binary: cpact-rust/target/debug/cpact(.exe)
+```
+
 ## 📖 Documentation
 ## 📊 Roadmap
 

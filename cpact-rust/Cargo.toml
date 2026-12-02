@@ -1,0 +1,81 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.8.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+cpact-pyshim = { path = "crates/cpact-pyshim" }
+cpact-pylibs = { path = "crates/cpact-pylibs" }
+cpact-utils = { path = "crates/cpact-utils" }
+cpact-connections = { path = "crates/cpact-connections" }
+cpact-scoring = { path = "crates/cpact-scoring" }
+cpact-results = { path = "crates/cpact-results" }
+cpact-schema = { path = "crates/cpact-schema" }
+cpact-engine = { path = "crates/cpact-engine" }
+
+# Agreed in TRANSLATION_PLAN.md (domain constraints). Add to a crate with `dep.workspace = true`.
+anyhow = "1.0.104"
+bollard = "0.21.1"
+# Local time for `cpact_pyshim::py_datetime` (`time.localtime`, `datetime.now`). Already in
+# the lock file through russh-sftp/bollard at this version; no new crates.
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+clap = { version = "4.6.7", features = ["derive"] }
+fancy-regex = "0.20.0"
+indexmap = { version = "2.14.2", features = ["serde"] }
+log = "0.4.35"
+regex = "1.13.1"
+russh = { version = "0.65.0", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+sha2 = "0.11.1"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", default-features = false, features = ["rt"] }
+ureq = "3.5.1"
+
+# Phase 2b boundary impls (cpact-connections only); see translation/boundaries.md.
+hmac = "0.13.0"
+russh-sftp = "3.0.1"
+sha1 = "0.11.0"
+# The requests boundary's own TLS connector (ServerHostnameAdapter: SNI and certificate
+# name = BMC host while the URL is the tunnel's localhost; ureq's connector always uses
+# the URL host). Same versions and features ureq 3.5.1 already pulls in (no new crates).
+rustls = { version = "0.23.46", default-features = false, features = ["std", "tls12", "ring"] }
+webpki-roots = { version = "1.0.11", default-features = false }
+# Test-only (dev-dependency of cpact-connections): generates the TLS fixtures for the
+# HTTPS boundary tests at run time, so no private keys live in the repository. `ring`
+# backend, like rustls/russh.
+rcgen = { version = "0.14.10", default-features = false, features = ["ring", "pem"] }
+
+# Panic-free policy (domain constraint Q16): see the skill's references/panic-freedom.md §2.
+# cpact-connections is the only crate allowed `unsafe`; it repeats this table with
+# `unsafe_code = "deny"` so a reviewed `#[expect(unsafe_code, reason = "...")]` can opt in.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+arithmetic_side_effects = "deny"
+cast_possible_truncation = "deny"
+cast_possible_wrap = "deny"
+cast_sign_loss = "deny"
+expect_used = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+unwrap_used = "deny"
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+
+[profile.release]
+# The main() backstop relies on unwinding (panic-freedom.md §6).
+panic = "unwind"
+debug = "line-tables-only"
