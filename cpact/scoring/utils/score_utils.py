@@ -3,6 +3,7 @@ Console color formatting utilities for CPACT scoring reports.
 
 Copyright (c) 2025 Open Compute Project
 Licensed under the MIT License.
+SPDX-License-Identifier: MIT
 
 This module provides reusable ANSI color helpers used by the CPACT scoring
 presentation layer to improve the readability of console reports. It centralizes

@@ -1,5 +1,6 @@
 """Helpers for creating SSH clients with verified server host keys."""
 
+import os
 from typing import Optional
 
 import paramiko

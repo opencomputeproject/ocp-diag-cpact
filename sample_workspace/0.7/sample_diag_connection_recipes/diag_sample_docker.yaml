@@ -22,12 +22,12 @@ test_scenario:
     connection: Inband
     step_type: command_execution
     container_name: prime95-test
-    step_command: "timeout 120 ./mprime -t"
+    step_command: "timeout 120 ./mprime -t || [ $? -eq 124 ]"
     use_sudo: false
     method: GET
     body: null
     headers: null
-    duration: 30
+    duration: 150
     continue: true
     loop: 1
     validator_type: regex

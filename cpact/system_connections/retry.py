@@ -1,6 +1,7 @@
 """
 Copyright (c) 2025 Open Compute Project
 Licensed under the MIT License.
+SPDX-License-Identifier: MIT
 
 Small, dependency-free retry helper. Deliberately not a decorator framework —
 just a function that retries a callable a configurable number of times with a

@@ -1,6 +1,6 @@
 test_scenario:
   test_id: DG_5S
-  test_name: DiagSampleLogRegex4
+  test_name: DiagSampleLogRegex5
   test_description: Search for a regex string with multiple assignment of which one of them is called out as DRC and the others are associated fields. 
   test_group: Diag
   schema_version: '0.8'
