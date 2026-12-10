@@ -196,7 +196,8 @@ def list_tests(test_files: List[str], logger: Optional[TestLogger] = None) -> No
     if skipped_tests:
         logger.info(f"⚠️ Skipped {len(skipped_tests)} invalid test scenarios:")
         logger.info(
-            "\n" + tabulate(skipped_tests, headers=skipped_header, tablefmt="grid")
+            "\n" + tabulate(skipped_tests,
+                            headers=skipped_header, tablefmt="grid")
         )
 
 

@@ -37,7 +37,8 @@ Usage:
         python test_executor.py --discover_connections --conn_config ./config.json
 ===============================================================================
 """
-import os, sys
+import os
+import sys
 import argparse
 import copy
 import json
@@ -178,13 +179,13 @@ def run_test(
     else:
         # --no-schema-check: no schema/map events are recorded, so the Schema
         # and Map score categories show as N/A instead of counting against it.
-        logger.warning(f"Schema check disabled (--no-schema-check); not validating {file_path}")
+        logger.warning(
+            f"Schema check disabled (--no-schema-check); not validating {file_path}")
         valid = True
 
     if not valid:
         score_manager.end_run(execution_id=execution_id)
         return []
-
 
     orchestrator.run(scenario_data, file_path)
 
@@ -349,6 +350,8 @@ def get_final_results() -> bool:
 # --------------------------------------------------------------------------------------
 # Main
 # --------------------------------------------------------------------------------------
+
+
 def main() -> None:
     print("=" * 80)
     print(get_version_info())
@@ -540,7 +543,8 @@ def main() -> None:
     # Initialize logger and log paths
     if args.log_override:
         if os.path.exists(args.log_override) and not os.path.isdir(args.log_override):
-            parser.error(f"--log_override path exists but is not a directory: {args.log_override}")
+            parser.error(
+                f"--log_override path exists but is not a directory: {args.log_override}")
         TestLogger(log_dir=args.log_override, use_exact_dir=True)
     else:
         TestLogger(log_dir=os.path.join(workspace, "logs"))
@@ -600,7 +604,8 @@ def main() -> None:
     conn_config: Dict[str, Any] = {}
     if args.conn_config:
         if not os.path.exists(args.conn_config):
-            logger.error(f"❌ Test result: FAIL, Connection config file not found: {args.conn_config}")
+            logger.error(
+                f"❌ Test result: FAIL, Connection config file not found: {args.conn_config}")
             return
         with open(args.conn_config, "r", encoding="utf-8") as cf:
             conn_config = json.load(cf)
@@ -624,7 +629,8 @@ def main() -> None:
     factory = ConnectionFactory.initialize(conn_config)
     discovery_errors: List[str] = []
     filtered = not args.run_all_scenarios and any(
-        [args.test_id, args.test_name, args.test_group, args.tags, args.recipe_filters]
+        [args.test_id, args.test_name, args.test_group,
+            args.tags, args.recipe_filters]
     )
     if args.recipe_select:
         matched_scenarios = discover_scenarios(
@@ -637,15 +643,18 @@ def main() -> None:
             matched_files = [selected_path]
     elif args.run_all_scenarios:
         logger.info("Running all scenarios without filtering.")
-        matched_files = discover_tests(test_dir, None, logger=logger, errors=discovery_errors)
+        matched_files = discover_tests(
+            test_dir, None, logger=logger, errors=discovery_errors)
     else:
-        matched_files = discover_tests(test_dir, args, logger=logger, errors=discovery_errors)
+        matched_files = discover_tests(
+            test_dir, args, logger=logger, errors=discovery_errors)
 
     # Nothing executed must not PASS; unparseable recipes fail unfiltered runs
     # (with filters an unparseable file cannot be matched, so it is only logged).
     discovery_ok = True
     if not matched_files:
-        logger.error(f"No recipes matched under {test_dir}; nothing was executed.")
+        logger.error(
+            f"No recipes matched under {test_dir}; nothing was executed.")
         discovery_ok = False
     if discovery_errors:
         message = (
@@ -684,6 +693,7 @@ def main() -> None:
         logging.shutdown()
         sys.exit(1)
     logging.shutdown()
+
 
 if __name__ == "__main__":
     main()

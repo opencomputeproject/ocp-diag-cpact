@@ -1124,7 +1124,8 @@ class RecipeCreator(QMainWindow):
         try:
             data = self._autosave.load(Path(file))
         except (OSError, yaml.YAMLError) as e:
-            QMessageBox.critical(self, "Load AutoSave", f"Could not read {file}:\n{e}")
+            QMessageBox.critical(self, "Load AutoSave",
+                                 f"Could not read {file}:\n{e}")
             return
         if (
             not data
