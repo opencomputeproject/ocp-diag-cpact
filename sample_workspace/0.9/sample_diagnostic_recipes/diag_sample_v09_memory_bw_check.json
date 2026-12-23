@@ -1,0 +1,47 @@
+{
+  "test_scenario": {
+    "map_file": "./sample_workspace/0.9/drc_map_shc_poc.json",
+    "schema_version": "0.9",
+    "test_name": "DemoV09ShcStress",
+    "test_group": "Demo",
+    "recipe_metadata": {
+      "recipe_id": "RECIPE_DEMO_V09_MEMORY_BW_CHECK",
+      "recipe_revision": "1.0.0",
+      "supplier_id": "0x8086",
+      "target_platform": "GENERIC_X86",
+      "package_integrity_hash": {},
+      "class_code": "L12",
+      "subclass_code": "STRESS_MEMORY",
+      "data_sensitivity": "public",
+      "requested_connection_type": "LOCAL",
+      "execution_target": "HOST_OS",
+      "os_environment_type": "BAREMETAL",
+      "nominal_execution_time": 1,
+      "package_size_mb": 1,
+      "tools_package_url": "shc_demo_pkg.tar.gz",
+      "firmware_version_min": "0.0.1",
+      "output_format": "OCPTV",
+      "log_url": "{shc_path}/ocptv/*.jsonl",
+      "extended_artifacts": [
+        {
+          "url": "{shc_path}/demo/mem_bw_output.txt",
+          "type": "OTHER"
+        }
+      ]
+    },
+    "paths": {
+      "shc_path": "./sample_workspace/0.9/SHC"
+    },
+    "test_steps": [
+      {
+        "step_id": "launch_memory_bw_check_command",
+        "step_name": "LaunchMemoryBwCheck",
+        "connection_type": "Local",
+        "connection": "local",
+        "step_type": "command_execution",
+        "step_command": "cd sample_workspace/0.9/SHC && ./run_shc.sh --stress && cd ../../..",
+        "validator_type": "regex"
+      }
+    ]
+  }
+}

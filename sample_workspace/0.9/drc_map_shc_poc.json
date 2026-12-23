@@ -1,0 +1,249 @@
+{
+  "schema_version": "0.9",
+  "map_revision": "2026.09.01-dmr_linux_2026.06.01_alpha",
+  "DRCs": {
+    "INTEL-ERR-10001": {
+      "message": "Replace CPU.",
+      "component": "PROCESSOR",
+      "severity": "FATAL",
+      "category": "UC",
+      "action": "REPLACE",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-10002": {
+      "message": "Replace CPU.",
+      "component": "PROCESSOR",
+      "severity": "FATAL",
+      "category": "SDE",
+      "action": "REPLACE",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-10003": {
+      "message": "Check system configuration.",
+      "component": "FIRMWARE",
+      "severity": "FATAL",
+      "category": "OEM_ENV_LIMIT",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-10004": {
+      "message": "Check system configuration.",
+      "component": "FIRMWARE",
+      "severity": "FATAL",
+      "category": "OEM_ENV_LIMIT",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-10005": {
+      "message": "Check system configuration.",
+      "component": "FIRMWARE",
+      "severity": "FATAL",
+      "category": "OEM_ENV_LIMIT",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-10006": {
+      "message": "Check ingredients prerequisites.",
+      "component": "FIRMWARE",
+      "severity": "FATAL",
+      "category": "OEM_REQUISITE",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-10007": {
+      "message": "Check ingredients prerequisites.",
+      "component": "FIRMWARE",
+      "severity": "FATAL",
+      "category": "OEM_REQUISITE",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-10008": {
+      "message": "Check system configuration.",
+      "component": "FIRMWARE",
+      "severity": "RECOVERABLE",
+      "category": "OEM_ENV_LIMIT",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-10009": {
+      "message": "Check ingredients prerequisites.",
+      "component": "FIRMWARE",
+      "severity": "RECOVERABLE",
+      "category": "OEM_REQUISITE",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-20001": {
+      "message": "Replace CPU.",
+      "component": "PROCESSOR",
+      "severity": "FATAL",
+      "category": "SDE",
+      "action": "REPLACE",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-20002": {
+      "message": "Check system configuration.",
+      "component": "FIRMWARE",
+      "severity": "RECOVERABLE",
+      "category": "OEM_ENV_LIMIT",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-20003": {
+      "message": "Check system configuration.",
+      "component": "FIRMWARE",
+      "severity": "RECOVERABLE",
+      "category": "OEM_ENV_LIMIT",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-30001": {
+      "message": "Replace CPU.",
+      "component": "PROCESSOR",
+      "severity": "FATAL",
+      "category": "UC",
+      "action": "REPLACE",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-30002": {
+      "message": "Retest.",
+      "component": "PROCESSOR",
+      "severity": "FATAL",
+      "category": "UC",
+      "action": "RETEST",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-30003": {
+      "message": "Check ingredients prerequisites.",
+      "component": "FIRMWARE",
+      "severity": "RECOVERABLE",
+      "category": "OEM_REQUISITE",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-30004": {
+      "message": "Check ingredients prerequisites.",
+      "component": "FIRMWARE",
+      "severity": "RECOVERABLE",
+      "category": "OEM_REQUISITE",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-40001": {
+      "message": "Required cores failed to come online/offline as expected.",
+      "component": "PROCESSOR",
+      "severity": "FATAL",
+      "category": "OEM_ENV_LIMIT",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-50001": {
+      "message": "Replace CPU.",
+      "component": "PROCESSOR",
+      "severity": "FATAL",
+      "category": "SDE",
+      "action": "REPLACE",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-50002": {
+      "message": "Replace CPU.",
+      "component": "PROCESSOR",
+      "severity": "FATAL",
+      "category": "UC",
+      "action": "REPLACE",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-50003": {
+      "message": "Check system configuration.",
+      "component": "FIRMWARE",
+      "severity": "FATAL",
+      "category": "UC",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-50004": {
+      "message": "Check system configuration.",
+      "component": "FIRMWARE",
+      "severity": "RECOVERABLE",
+      "category": "OEM_ENV_LIMIT",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-50005": {
+      "message": "Check system configuration.",
+      "component": "FIRMWARE",
+      "severity": "RECOVERABLE",
+      "category": "OEM_ENV_LIMIT",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-50006": {
+      "message": "Check system configuration.",
+      "component": "FIRMWARE",
+      "severity": "RECOVERABLE",
+      "category": "OEM_ENV_LIMIT",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-50007": {
+      "message": "Check ingredients prerequisites.",
+      "component": "FIRMWARE",
+      "severity": "INFORMATIONAL",
+      "category": "OEM_REQUISITE",
+      "action": "FURTHER_TRIAGE_NEEDED",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-60001": {
+      "message": "Replace CPU.",
+      "component": "PROCESSOR",
+      "severity": "FATAL",
+      "category": "UC",
+      "action": "REPLACE",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-60002": {
+      "message": "Retest.",
+      "component": "MEMORY",
+      "severity": "RECOVERABLE",
+      "category": "OEM_UOE_NOT_FRU",
+      "action": "RETEST",
+      "urgency": true,
+      "confidence": 99
+    },
+    "INTEL-ERR-60003": {
+      "message": "Replace memory.",
+      "component": "MEMORY",
+      "severity": "FATAL",
+      "category": "UC",
+      "action": "REPLACE",
+      "urgency": true,
+      "confidence": 99
+    }
+  }
+}

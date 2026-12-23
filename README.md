@@ -82,6 +82,15 @@ To verify installed packages:
 pip list
 ```
 
+### 📦 Standalone Executable (optional)
+Build a single-file CPACT binary with PyInstaller. Target systems need no Python install.
+```sh
+./packaging/build_executable.sh                  # full build (includes scenario-creator GUI)
+CPACT_NO_GUI=1 ./packaging/build_executable.sh   # smaller CLI-only build (excludes PyQt5)
+```
+Output: `dist/cpact`. Build on each target OS/arch; PyInstaller does not cross-compile.
+See [packaging/README.md](packaging/README.md) for bundled content, deployment and glibc notes.
+
 ## 🛡️ Compliance Scenarios
 
 ## Current Implementation Status
